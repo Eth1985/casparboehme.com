@@ -18,8 +18,8 @@ button{color:inherit;cursor:pointer}
 .background iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.778dvh);height:max(100dvh,56.25vw);width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);transform:translate(var(--crop-x,-50%),-50%);border:0;opacity:0;transition:opacity .4s ease}
 .background.playing iframe{opacity:1}
 .background:not(.playing){background-size:max(100vw,177.778dvh) auto;background-size:max(100cqw,177.778cqh) auto}
-.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,transparent 29%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
-main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
+main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
 header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .date{font-size:12px;letter-spacing:.13em;font-weight:500;white-space:nowrap}
 .motion{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.5);border-radius:100px;padding:8px 13px;font-size:12px;letter-spacing:.02em}
@@ -56,8 +56,6 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <div class="background" id="background" aria-hidden="true"><div id="player"></div></div>
 <div class="shade"></div>
 <main>
-<header><span class="date">31.12.2026 · BERLIN</span><button class="motion" id="motion" type="button" hidden>Pause video</button></header>
-<div class="hero"><h1>2027</h1></div>
 <section class="arrival" aria-label="RSVP arrival time">
 <p class="arrival-label">RSVP</p>
 <div class="options">
@@ -126,13 +124,13 @@ document.getElementById('calendar').addEventListener('click',()=>{
 });
 const VIDEO_ID='k9YZW7XGON0',OFFICIAL_VIDEO_ID='u0cS1FaKPWY',START=131,END=151;
 let activeVideoId=VIDEO_ID;
-const background=document.getElementById('background'),motion=document.getElementById('motion');
-let player,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,apiReady=false,playing=false,attemptTimer;
-function syncMotion(){motion.textContent=paused?'Play video':playing?'Pause video':'Loading video…';motion.hidden=false;motion.setAttribute('aria-label',paused?'Play background video':playing?'Pause background video':'Loading background video')}
+const background=document.getElementById('background');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let player,paused=reducedMotion,apiReady=false,playing=false,attemptTimer;
 function armAutoplayCheck(){
   clearTimeout(attemptTimer);
   attemptTimer=setTimeout(()=>{
-    if(!paused&&!playing){if(activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;syncMotion()}
+    if(!paused&&!playing){if(activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;}
   },8000);
 }
 function startSegment(){
@@ -154,7 +152,7 @@ window.onYouTubeIframeAPIReady=function(){
       const frame=player.getIframe();
       frame.tabIndex=-1;
       frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
-      player.mute();syncMotion();
+      player.mute();
       if(!paused){player.playVideo();armAutoplayCheck()}
       setInterval(()=>{
         if(paused||!player||typeof player.getCurrentTime!=='function')return;
@@ -164,22 +162,19 @@ window.onYouTubeIframeAPIReady=function(){
     onStateChange(e){
       if(e.data===YT.PlayerState.PLAYING){
         playing=true;clearTimeout(attemptTimer);
-        if(paused){player.pauseVideo();playing=false;syncMotion();return}
-        background.classList.add('playing');syncMotion();
+        if(paused){player.pauseVideo();playing=false;return}
+        background.classList.add('playing');
       }
       if(e.data===YT.PlayerState.ENDED&&!paused){playing=false;startSegment()}
-      if(e.data===YT.PlayerState.PAUSED){playing=false;syncMotion()}
+      if(e.data===YT.PlayerState.PAUSED){playing=false;}
     },
-    onAutoplayBlocked(){clearTimeout(attemptTimer);paused=true;playing=false;syncMotion()},
-    onError(){clearTimeout(attemptTimer);background.classList.remove('playing');playing=false;if(!paused&&activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;syncMotion()}
+    onAutoplayBlocked(){clearTimeout(attemptTimer);paused=true;playing=false;},
+    onError(){clearTimeout(attemptTimer);background.classList.remove('playing');playing=false;if(!paused&&activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;}
   }});
 };
-motion.addEventListener('click',()=>{
-  if(!apiReady||!player||typeof player.playVideo!=='function')return;
-  if(!paused&&playing){paused=true;clearTimeout(attemptTimer);player.pauseVideo();playing=false;syncMotion();return}
-  paused=false;syncMotion();
-  if(background.classList.contains('playing')){player.mute();player.playVideo();armAutoplayCheck()}else startSegment()
-});
+document.addEventListener('pointerdown',()=>{
+  if(!reducedMotion&&apiReady&&player&&paused&&!playing){paused=false;startSegment()}
+},{passive:true});
 const youtubeScript=document.createElement('script');youtubeScript.src='https://www.youtube.com/iframe_api';youtubeScript.async=true;document.head.append(youtubeScript);
 </script>
 </body>
