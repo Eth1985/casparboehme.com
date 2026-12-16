@@ -124,19 +124,20 @@ document.getElementById('calendar').addEventListener('click',()=>{
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caspar//New Years Eve//EN','BEGIN:VEVENT','UID:'+eventId+'@casparboehme.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+event.calendar,'SUMMARY:New Year\'s Eve - '+event.title,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
   const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download='nye-2027-'+event.title.toLowerCase()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
-const VIDEO_ID='k9YZW7XGON0',START=131,END=151;
+const VIDEO_ID='k9YZW7XGON0',OFFICIAL_VIDEO_ID='u0cS1FaKPWY',START=131,END=151;
+let activeVideoId=VIDEO_ID;
 const background=document.getElementById('background'),motion=document.getElementById('motion');
 let player,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,apiReady=false,playing=false,attemptTimer;
 function syncMotion(){motion.textContent=paused?'Play video':playing?'Pause video':'Loading video…';motion.hidden=false;motion.setAttribute('aria-label',paused?'Play background video':playing?'Pause background video':'Loading background video')}
 function armAutoplayCheck(){
   clearTimeout(attemptTimer);
   attemptTimer=setTimeout(()=>{
-    if(!paused&&!playing){paused=true;syncMotion()}
+    if(!paused&&!playing){if(activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;syncMotion()}
   },8000);
 }
 function startSegment(){
   player.mute();
-  player.loadVideoById({videoId:VIDEO_ID,startSeconds:START,endSeconds:END});
+  player.loadVideoById({videoId:activeVideoId,startSeconds:START,endSeconds:END});
   player.playVideo();
   armAutoplayCheck();
 }
@@ -170,7 +171,7 @@ window.onYouTubeIframeAPIReady=function(){
       if(e.data===YT.PlayerState.PAUSED){playing=false;syncMotion()}
     },
     onAutoplayBlocked(){clearTimeout(attemptTimer);paused=true;playing=false;syncMotion()},
-    onError(){clearTimeout(attemptTimer);background.classList.remove('playing');paused=true;playing=false;syncMotion()}
+    onError(){clearTimeout(attemptTimer);background.classList.remove('playing');playing=false;if(!paused&&activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;syncMotion()}
   }});
 };
 motion.addEventListener('click',()=>{
