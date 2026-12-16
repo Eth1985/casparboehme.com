@@ -126,29 +126,58 @@ document.getElementById('calendar').addEventListener('click',()=>{
 });
 const VIDEO_ID='k9YZW7XGON0',START=131,END=151;
 const background=document.getElementById('background'),motion=document.getElementById('motion');
-let player,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,apiReady=false;
-function syncMotion(){motion.textContent=paused?'Play video':'Pause video';motion.hidden=false}
-function startSegment(){player.mute();player.loadVideoById({videoId:VIDEO_ID,startSeconds:START,endSeconds:END});player.playVideo()}
+let player,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,apiReady=false,playing=false,attemptTimer;
+function syncMotion(){motion.textContent=paused?'Play video':playing?'Pause video':'Loading video…';motion.hidden=false;motion.setAttribute('aria-label',paused?'Play background video':playing?'Pause background video':'Loading background video')}
+function armAutoplayCheck(){
+  clearTimeout(attemptTimer);
+  attemptTimer=setTimeout(()=>{
+    if(!paused&&!playing){paused=true;syncMotion()}
+  },8000);
+}
+function startSegment(){
+  player.mute();
+  player.loadVideoById({videoId:VIDEO_ID,startSeconds:START,endSeconds:END});
+  player.playVideo();
+  armAutoplayCheck();
+}
+function restartSegment(){
+  player.mute();
+  player.seekTo(START,true);
+  player.playVideo();
+}
 window.onYouTubeIframeAPIReady=function(){
   apiReady=true;
-  const vars={autoplay:0,controls:0,playsinline:1,rel:0,start:START,end:END,origin:location.origin};
+  const vars={autoplay:paused?0:1,mute:1,controls:0,playsinline:1,rel:0,start:START,end:END,origin:location.origin};
   player=new YT.Player('player',{videoId:VIDEO_ID,playerVars:vars,events:{
-    onReady(){player.getIframe().tabIndex=-1;syncMotion();if(!paused)startSegment();setInterval(()=>{
-      if(paused||!player||typeof player.getCurrentTime!=='function')return;
-      if(player.getPlayerState()===YT.PlayerState.PLAYING&&player.getCurrentTime()>=END){player.seekTo(START,true);player.playVideo()}
-    },100)},
-    onStateChange(e){
-      if(e.data===YT.PlayerState.PLAYING){background.classList.add('playing');if(paused)player.pauseVideo()}
-      if(e.data===YT.PlayerState.ENDED&&!paused)startSegment();
+    onReady(){
+      const frame=player.getIframe();
+      frame.tabIndex=-1;
+      frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+      player.mute();syncMotion();
+      if(!paused){player.playVideo();armAutoplayCheck()}
+      setInterval(()=>{
+        if(paused||!player||typeof player.getCurrentTime!=='function')return;
+        if(player.getPlayerState()===YT.PlayerState.PLAYING&&player.getCurrentTime()>=END-.08)restartSegment();
+      },100);
     },
-    onAutoplayBlocked(){paused=true;syncMotion()},
-    onError(){background.classList.remove('playing');paused=true;syncMotion()}
+    onStateChange(e){
+      if(e.data===YT.PlayerState.PLAYING){
+        playing=true;clearTimeout(attemptTimer);
+        if(paused){player.pauseVideo();playing=false;syncMotion();return}
+        background.classList.add('playing');syncMotion();
+      }
+      if(e.data===YT.PlayerState.ENDED&&!paused){playing=false;startSegment()}
+      if(e.data===YT.PlayerState.PAUSED){playing=false;syncMotion()}
+    },
+    onAutoplayBlocked(){clearTimeout(attemptTimer);paused=true;playing=false;syncMotion()},
+    onError(){clearTimeout(attemptTimer);background.classList.remove('playing');paused=true;playing=false;syncMotion()}
   }});
 };
 motion.addEventListener('click',()=>{
   if(!apiReady||!player||typeof player.playVideo!=='function')return;
-  paused=!paused;syncMotion();
-  if(paused)player.pauseVideo();else if(background.classList.contains('playing'))player.playVideo();else startSegment()
+  if(!paused&&playing){paused=true;clearTimeout(attemptTimer);player.pauseVideo();playing=false;syncMotion();return}
+  paused=false;syncMotion();
+  if(background.classList.contains('playing')){player.mute();player.playVideo();armAutoplayCheck()}else startSegment()
 });
 const youtubeScript=document.createElement('script');youtubeScript.src='https://www.youtube.com/iframe_api';youtubeScript.async=true;document.head.append(youtubeScript);
 </script>
