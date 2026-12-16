@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Holiday Season - RSVP Admin</title>
+    <title>New Year's Eve - RSVP Admin</title>
     <style>
         * {
             margin: 0;
@@ -185,7 +185,7 @@
 <body>
     <div class="container">
         <h1>RSVP Dashboard</h1>
-        <p class="subtitle">Holiday Season with Caspar - December 23-31, 2025</p>
+        <p class="subtitle" id="seasonLabel">New Year’s Eve · 31 December 2026</p><p style="margin-bottom:20px"><a style="color:inherit" id="seasonLink" href="?season=2025">View 2025 holiday RSVPs</a></p>
 
         <div class="stats" id="stats">
             <div class="stat-card">
@@ -210,7 +210,7 @@
     <button class="refresh-btn" onclick="loadRSVPs()">🔄 Refresh</button>
 
     <script>
-        const events = [
+        const archivedEvents = [
             { id: 'luther-&-wegner-dinner', title: 'Luther & Wegner Dinner', date: 'December 23', time: '19:00' },
             { id: 'champagner-bar', title: 'Champagner BAR', date: 'December 23', time: '20:00' },
             { id: 'weihnachten-&-spiele', title: 'Weihnachten & Spiele', date: 'December 24', time: '18:00' },
@@ -220,6 +220,20 @@
             { id: 'nye-party', title: 'NYE Party', date: 'December 31', time: '23:00' }
         ];
 
+        const archived = new URLSearchParams(location.search).get('season') === '2025';
+        const events = archived ? archivedEvents : [
+            { id: 'nye-2027-pre', title: 'Pre · 20:00', date: 'December 31, 2026', time: '20:00' },
+            { id: 'nye-2027-party', title: 'Party · 23:00 till late', date: 'December 31, 2026', time: '23:00' }
+        ];
+        if (archived) {
+            document.getElementById('seasonLabel').textContent = 'Holiday Season · December 2025';
+            const link = document.getElementById('seasonLink');
+            link.textContent = 'View 2027 New Year’s Eve RSVPs';
+            link.href = '?season=2027';
+        }
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
         async function loadRSVPs() {
             const content = document.getElementById('content');
             content.innerHTML = '<div class="loading">Loading RSVPs...</div>';
@@ -291,7 +305,7 @@
                         ${eventRSVPs.length > 0 ?
                             eventRSVPs.map(rsvp => `
                                 <div class="attendee">
-                                    <div class="attendee-name">${rsvp.name}</div>
+                                    <div class="attendee-name">${escapeHTML(rsvp.name)}</div>
                                     <div class="attendee-plus-ones">
                                         ${rsvp.plus_ones > 0 ? `+${rsvp.plus_ones}` : ''}
                                     </div>
