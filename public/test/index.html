@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#141414">
 <meta name="robots" content="noindex">
 <title>New Year's Eve · 2027</title>
-<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://player.vimeo.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <style>
 *{box-sizing:border-box}
@@ -15,7 +15,7 @@ body{margin:0;min-height:100vh;min-height:100svh}
 button,input,select{font:inherit}
 button{color:inherit;cursor:pointer}
 .background{position:fixed;inset:0;overflow:hidden;container-type:size;background:#272729 url('https://i.ytimg.com/vi/u0cS1FaKPWY/hqdefault.jpg') center/cover no-repeat;z-index:-2}
-.background iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.778dvh);height:max(100dvh,56.25vw);width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);transform:translate(var(--crop-x,-50%),-50%);border:0;opacity:0;transition:opacity .4s ease}
+.background iframe{position:absolute;pointer-events:none;top:50%;left:50%;width:max(100vw,177.778dvh);height:max(100dvh,56.25vw);width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);transform:translate(var(--crop-x,-50%),-50%);border:0;opacity:0;transition:opacity .4s ease}
 .background.playing iframe{opacity:1}
 .background:not(.playing){background-size:max(100vw,177.778dvh) auto;background-size:max(100cqw,177.778cqh) auto}
 .shade{position:fixed;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
@@ -53,7 +53,7 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 </style>
 </head>
 <body>
-<div class="background" id="background" aria-hidden="true"><div id="player"></div></div>
+<div class="background" id="background" aria-hidden="true"><iframe id="player" src="https://player.vimeo.com/video/900853892?background=1&amp;autoplay=1&amp;muted=1&amp;playsinline=1&amp;loop=1&amp;dnt=1#t=2m11s" title="Video background" allow="autoplay; fullscreen" tabindex="-1" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="shade"></div>
 <main>
 <section class="arrival" aria-label="RSVP arrival time">
@@ -122,60 +122,43 @@ document.getElementById('calendar').addEventListener('click',()=>{
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caspar//New Years Eve//EN','BEGIN:VEVENT','UID:'+eventId+'@casparboehme.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+event.calendar,'SUMMARY:New Year\'s Eve - '+event.title,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
   const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download='nye-2027-'+event.title.toLowerCase()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
-const VIDEO_ID='k9YZW7XGON0',OFFICIAL_VIDEO_ID='u0cS1FaKPWY',START=131,END=151;
-let activeVideoId=VIDEO_ID;
+const START=131,END=151;
 const background=document.getElementById('background');
+const frame=document.getElementById('player');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let player,paused=reducedMotion,apiReady=false,playing=false,attemptTimer;
-function armAutoplayCheck(){
-  clearTimeout(attemptTimer);
-  attemptTimer=setTimeout(()=>{
-    if(!paused&&!playing){if(activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;}
-  },8000);
+if(reducedMotion){frame.remove()}else{
+  const sdk=document.createElement('script');
+  sdk.src='https://player.vimeo.com/api/player.js';sdk.async=true;
+  sdk.onload=()=>{
+    const player=new Vimeo.Player(frame);
+    let seeking=false,lastTime=-1,revealed=false;
+    const seekStart=async()=>{
+      if(seeking)return;
+      seeking=true;
+      try{await player.setCurrentTime(START)}catch(e){}
+      finally{seeking=false}
+    };
+    player.on('timeupdate',({seconds})=>{
+      if(seconds>=START-.2&&seconds<END){
+        if(!revealed&&lastTime>=START-.2&&seconds>lastTime+.02){
+          revealed=true;background.classList.add('playing');
+        }
+      }else if(!seeking){void seekStart()}
+      lastTime=seconds;
+    });
+    player.ready().then(async()=>{
+      await player.setMuted(true).catch(()=>{});
+      await seekStart();
+      await player.play().catch(()=>{});
+    }).catch(()=>{});
+    player.on('ended',async()=>{await seekStart();await player.play().catch(()=>{})});
+    player.on('error',()=>{background.classList.remove('playing');revealed=false;});
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden){player.play().catch(()=>{})}
+    });
+  };
+  document.head.append(sdk);
 }
-function startSegment(){
-  player.mute();
-  player.loadVideoById({videoId:activeVideoId,startSeconds:START,endSeconds:END});
-  player.playVideo();
-  armAutoplayCheck();
-}
-function restartSegment(){
-  player.mute();
-  player.seekTo(START,true);
-  player.playVideo();
-}
-window.onYouTubeIframeAPIReady=function(){
-  apiReady=true;
-  const vars={autoplay:paused?0:1,mute:1,controls:0,playsinline:1,rel:0,start:START,end:END,origin:location.origin};
-  player=new YT.Player('player',{videoId:VIDEO_ID,playerVars:vars,events:{
-    onReady(){
-      const frame=player.getIframe();
-      frame.tabIndex=-1;
-      frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
-      player.mute();
-      if(!paused){player.playVideo();armAutoplayCheck()}
-      setInterval(()=>{
-        if(paused||!player||typeof player.getCurrentTime!=='function')return;
-        if(player.getPlayerState()===YT.PlayerState.PLAYING&&player.getCurrentTime()>=END-.08)restartSegment();
-      },100);
-    },
-    onStateChange(e){
-      if(e.data===YT.PlayerState.PLAYING){
-        playing=true;clearTimeout(attemptTimer);
-        if(paused){player.pauseVideo();playing=false;return}
-        background.classList.add('playing');
-      }
-      if(e.data===YT.PlayerState.ENDED&&!paused){playing=false;startSegment()}
-      if(e.data===YT.PlayerState.PAUSED){playing=false;}
-    },
-    onAutoplayBlocked(){clearTimeout(attemptTimer);paused=true;playing=false;},
-    onError(){clearTimeout(attemptTimer);background.classList.remove('playing');playing=false;if(!paused&&activeVideoId===VIDEO_ID){activeVideoId=OFFICIAL_VIDEO_ID;startSegment();return}paused=true;}
-  }});
-};
-document.addEventListener('pointerdown',()=>{
-  if(!reducedMotion&&apiReady&&player&&paused&&!playing){paused=false;startSegment()}
-},{passive:true});
-const youtubeScript=document.createElement('script');youtubeScript.src='https://www.youtube.com/iframe_api';youtubeScript.async=true;document.head.append(youtubeScript);
 </script>
 </body>
 </html>
