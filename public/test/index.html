@@ -6,18 +6,17 @@
 <meta name="theme-color" content="#141414">
 <meta name="robots" content="noindex">
 <title>New Year's Eve · 2027</title>
-<link rel="preconnect" href="https://player.vimeo.com">
-<link rel="preconnect" href="https://i.ytimg.com">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;background:#151515;font-synthesis:none}
 body{margin:0;min-height:100vh;min-height:100svh}
 button,input,select{font:inherit}
 button{color:inherit;cursor:pointer}
-.background{position:fixed;inset:0;overflow:hidden;container-type:size;background:#272729 url('https://i.ytimg.com/vi/u0cS1FaKPWY/hqdefault.jpg') center/cover no-repeat;z-index:-2}
-.background iframe{position:absolute;pointer-events:none;top:50%;left:50%;width:max(100vw,177.778dvh);height:max(100dvh,56.25vw);width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);transform:translate(var(--crop-x,-50%),-50%);border:0;opacity:0;transition:opacity .4s ease}
-.background.playing iframe{opacity:1}
-.background:not(.playing){background-size:max(100vw,177.778dvh) auto;background-size:max(100cqw,177.778cqh) auto}
+.background{position:fixed;inset:0;overflow:hidden;background:#272729 url('/test/bjork-poster.jpg') center/cover no-repeat;z-index:-2;pointer-events:none}
+.background video,.background img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0}
+.background.playing video{opacity:1}
+.background.fallback img{opacity:1}
+@media(prefers-reduced-motion:reduce){.background video,.background img{display:none!important}}
 .shade{position:fixed;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
 main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
 header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -53,7 +52,7 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 </style>
 </head>
 <body>
-<div class="background" id="background" aria-hidden="true"><iframe id="player" src="https://player.vimeo.com/video/900853892?background=1&amp;autoplay=1&amp;muted=1&amp;playsinline=1&amp;loop=1&amp;dnt=1#t=2m11s" title="Video background" allow="autoplay; fullscreen" tabindex="-1" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="background" id="background" aria-hidden="true"><video id="player" src="/test/bjork-loop.mp4" poster="/test/bjork-poster.jpg" muted autoplay loop playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1"></video><img id="animatedFallback" alt="" decoding="async"></div>
 <div class="shade"></div>
 <main>
 <section class="arrival" aria-label="RSVP arrival time">
@@ -122,42 +121,38 @@ document.getElementById('calendar').addEventListener('click',()=>{
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caspar//New Years Eve//EN','BEGIN:VEVENT','UID:'+eventId+'@casparboehme.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+event.calendar,'SUMMARY:New Year\'s Eve - '+event.title,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
   const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download='nye-2027-'+event.title.toLowerCase()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
-const START=131,END=151;
 const background=document.getElementById('background');
-const frame=document.getElementById('player');
+const video=document.getElementById('player');
+const fallback=document.getElementById('animatedFallback');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reducedMotion){frame.remove()}else{
-  const sdk=document.createElement('script');
-  sdk.src='https://player.vimeo.com/api/player.js';sdk.async=true;
-  sdk.onload=()=>{
-    const player=new Vimeo.Player(frame);
-    let seeking=false,lastTime=-1,revealed=false;
-    const seekStart=async()=>{
-      if(seeking)return;
-      seeking=true;
-      try{await player.setCurrentTime(START)}catch(e){}
-      finally{seeking=false}
-    };
-    player.on('timeupdate',({seconds})=>{
-      if(seconds>=START-.2&&seconds<END){
-        if(!revealed&&lastTime>=START-.2&&seconds>lastTime+.02){
-          revealed=true;background.classList.add('playing');
-        }
-      }else if(!seeking){void seekStart()}
-      lastTime=seconds;
-    });
-    player.ready().then(async()=>{
-      await player.setMuted(true).catch(()=>{});
-      await seekStart();
-      await player.play().catch(()=>{});
-    }).catch(()=>{});
-    player.on('ended',async()=>{await seekStart();await player.play().catch(()=>{})});
-    player.on('error',()=>{background.classList.remove('playing');revealed=false;});
-    document.addEventListener('visibilitychange',()=>{
-      if(!document.hidden){player.play().catch(()=>{})}
-    });
-  };
-  document.head.append(sdk);
+let fallbackTimer;
+function useFallback(){
+  if(reducedMotion)return;
+  if(!fallback.src)fallback.src='/test/bjork-loop.webp';
+  background.classList.remove('playing');
+  background.classList.add('fallback');
+}
+function begin(){
+  if(reducedMotion)return;
+  video.defaultMuted=true;video.muted=true;
+  clearTimeout(fallbackTimer);
+  fallbackTimer=setTimeout(()=>{if(video.paused||video.currentTime<.05)useFallback()},1600);
+  const promise=video.play();
+  if(promise)promise.catch(useFallback);
+}
+if(reducedMotion){video.autoplay=false;video.pause();video.removeAttribute('src');video.load()}
+else{
+  video.addEventListener('timeupdate',()=>{
+    if(!video.paused&&video.currentTime>.04){
+      clearTimeout(fallbackTimer);
+      background.classList.remove('fallback');
+      background.classList.add('playing');
+    }
+  });
+  video.addEventListener('error',useFallback);
+  video.addEventListener('pause',()=>{if(!document.hidden)useFallback()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)begin()});
+  begin();
 }
 </script>
 </body>
