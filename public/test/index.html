@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="robots" content="noindex">
+<title>New Year's Eve · 2027</title>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;background:#151515;font-synthesis:none}
+body{margin:0;min-height:100vh;min-height:100svh}
+button,input,select{font:inherit}
+button{color:inherit;cursor:pointer}
+.background{position:fixed;inset:0;overflow:hidden;container-type:size;background:#272729 url('https://i.ytimg.com/vi/u0cS1FaKPWY/hqdefault.jpg') center/cover no-repeat;z-index:-2}
+.background iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.778dvh);height:max(100dvh,56.25vw);width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);transform:translate(var(--crop-x,-50%),-50%);border:0;opacity:0;transition:opacity .4s ease}
+.background.playing iframe{opacity:1}
+.background:not(.playing){background-size:max(100vw,177.778dvh) auto;background-size:max(100cqw,177.778cqh) auto}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,transparent 29%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
+main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.date{font-size:12px;letter-spacing:.13em;font-weight:500;white-space:nowrap}
+.motion{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.5);border-radius:100px;padding:8px 13px;font-size:12px;letter-spacing:.02em}
+.motion[hidden]{display:none}
+h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-height:.83;margin:0;text-shadow:0 2px 32px rgba(0,0,0,.25);padding-right:.08em}
+.hero{align-self:center;margin-top:18px;margin-bottom:auto;padding-top:12px}
+.arrival{width:min(100%,515px);margin-top:auto;padding:16px 16px 0;background:rgba(0,0,0,.12);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.arrival-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px}
+.options{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
+.option{border:none;background:transparent;padding:16px 10px 18px;text-align:center;transition:background .18s ease}
+.option+ .option{border-left:1px solid rgba(255,255,255,.55)}
+.option:hover,.option:focus-visible{background:rgba(255,255,255,.14)}
+.option strong{display:block;font-size:clamp(32px,7vw,50px);font-weight:400;letter-spacing:-.07em;line-height:1.04}
+.option small{display:block;font-size:clamp(12px,3vw,16px);font-weight:400;margin-top:8px}
+dialog{width:min(92vw,450px);max-height:90svh;overflow:auto;overscroll-behavior:contain;color:#fff;background:rgba(15,15,15,.9);border:1px solid rgba(255,255,255,.25);padding:32px;border-radius:0;box-shadow:0 20px 70px #0008}
+dialog::backdrop{background:#0006;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.close{position:absolute;right:13px;top:10px;font-size:28px;background:none;border:0;padding:4px 10px}
+h2{font-size:clamp(52px,11vw,80px);line-height:.95;margin:7px 0 18px;letter-spacing:-.055em;font-weight:800}
+.detail{margin:0 0 27px;color:#ddd;font-size:15px}
+label{display:block;font-size:12px;letter-spacing:.04em;margin:19px 0 8px}
+input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:#fff;border-radius:0;padding:12px 0;width:100%;font-size:16px}
+.submit,.calendar{display:block;width:100%;border:1px solid #fff;background:#fff;color:#111;padding:14px 12px;font-weight:500;text-align:center;text-decoration:none;margin-top:25px}
+.submit:disabled{opacity:.6;cursor:wait}
+.calendar{background:transparent;color:#fff;margin-top:12px}
+.feedback{color:#ffb4b4;font-size:14px;min-height:1.3em;margin:10px 0 0}
+#confirmation p{line-height:1.5}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:5px}.background{--crop-x:-50%}.arrival{padding:10px 0 0}.arrival-label{margin-bottom:13px}}
+@media(max-height:500px) and (orientation:landscape){main{gap:12px;padding:14px 24px}h1{font-size:54px}.option{padding:10px}.option strong{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="background" id="background" aria-hidden="true"><div id="player"></div></div>
+<div class="shade"></div>
+<main>
+<header><span class="date">31.12.2026 · BERLIN</span><button class="motion" id="motion" type="button" hidden>Pause video</button></header>
+<div class="hero"><h1>2027</h1></div>
+<section class="arrival" aria-label="RSVP arrival time">
+<p class="arrival-label">RSVP</p>
+<div class="options">
+<button class="option" type="button" data-event="nye-2027-pre"><strong>Pre</strong><small>20:00</small></button>
+<button class="option" type="button" data-event="nye-2027-party"><strong>Party</strong><small>23:00 till late</small></button>
+</div>
+</section>
+</main>
+<dialog id="rsvpDialog" aria-labelledby="eventTitle">
+<button class="close" type="button" id="close" aria-label="Close RSVP">×</button>
+<h2 id="eventTitle"></h2>
+<p class="detail" id="eventTime"></p>
+<form id="rsvpForm">
+<label for="guestName">Your name</label>
+<input id="guestName" name="name" autocomplete="name" required maxlength="120">
+<label for="plusOnes">Additional guests</label>
+<input id="plusOnes" name="plusOnes" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+<button type="submit" class="submit" id="submit">Confirm RSVP</button>
+<p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+</form>
+<div id="confirmation" hidden>
+<p>You're on the list. See you on New Year's Eve!</p>
+<button type="button" class="calendar" id="calendar">Add to calendar</button>
+</div>
+</dialog>
+<script>
+'use strict';
+const PREVIEW_ONLY=true;
+const EVENTS={
+  'nye-2027-pre':{title:'Pre',time:'20:00',calendar:'20261231T190000Z'},
+  'nye-2027-party':{title:'Party',time:'23:00 till late',calendar:'20261231T220000Z'}
+};
+const dialog=document.getElementById('rsvpDialog'),form=document.getElementById('rsvpForm'),submit=document.getElementById('submit'),feedback=document.getElementById('feedback'),confirmation=document.getElementById('confirmation');
+let eventId=null,pending=false;
+for(const button of document.querySelectorAll('[data-event]'))button.addEventListener('click',()=>{
+  if(pending)return;
+  eventId=button.dataset.event;
+  document.getElementById('eventTitle').textContent=EVENTS[eventId].title;
+  document.getElementById('eventTime').textContent='31.12.2026 · '+EVENTS[eventId].time;
+  form.reset();feedback.textContent='';submit.disabled=false;submit.textContent='Confirm RSVP';
+  confirmation.hidden=true;form.hidden=false;dialog.showModal();
+});
+document.getElementById('close').addEventListener('click',()=>{if(!pending)dialog.close()});
+dialog.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();if(pending||!eventId)return;
+  const name=document.getElementById('guestName').value.trim(),plusOnes=Number(document.getElementById('plusOnes').value||0);
+  if(!name||!Number.isInteger(plusOnes)||plusOnes<0||plusOnes>20){feedback.textContent='Please enter your name and a valid number of guests.';return}
+  pending=true;submit.disabled=true;submit.textContent='Confirming…';feedback.textContent='';
+  try{
+    if(PREVIEW_ONLY){
+      confirmation.querySelector('p').textContent='Preview only — no RSVP has been saved.';
+    }else{
+      const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes})});
+      const result=await response.json();
+      if(!response.ok||!result.success)throw Error('RSVP failed');
+    }
+    form.hidden=true;confirmation.hidden=false;
+  }catch(error){feedback.textContent='RSVP could not be confirmed. Please try again.'}
+  finally{pending=false;submit.disabled=false;submit.textContent='Confirm RSVP'}
+});
+document.getElementById('calendar').addEventListener('click',()=>{
+  const event=EVENTS[eventId];if(!event)return;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caspar//New Years Eve//EN','BEGIN:VEVENT','UID:'+eventId+'@casparboehme.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+event.calendar,'SUMMARY:New Year\'s Eve - '+event.title,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download='nye-2027-'+event.title.toLowerCase()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+const VIDEO_ID='k9YZW7XGON0',START=131,END=151;
+const background=document.getElementById('background'),motion=document.getElementById('motion');
+let player,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,apiReady=false;
+function syncMotion(){motion.textContent=paused?'Play video':'Pause video';motion.hidden=false}
+function startSegment(){player.mute();player.loadVideoById({videoId:VIDEO_ID,startSeconds:START,endSeconds:END});player.playVideo()}
+window.onYouTubeIframeAPIReady=function(){
+  apiReady=true;
+  const vars={autoplay:0,controls:0,playsinline:1,rel:0,start:START,end:END,origin:location.origin};
+  player=new YT.Player('player',{videoId:VIDEO_ID,playerVars:vars,events:{
+    onReady(){player.getIframe().tabIndex=-1;syncMotion();if(!paused)startSegment();setInterval(()=>{
+      if(paused||!player||typeof player.getCurrentTime!=='function')return;
+      if(player.getPlayerState()===YT.PlayerState.PLAYING&&player.getCurrentTime()>=END){player.seekTo(START,true);player.playVideo()}
+    },100)},
+    onStateChange(e){
+      if(e.data===YT.PlayerState.PLAYING){background.classList.add('playing');if(paused)player.pauseVideo()}
+      if(e.data===YT.PlayerState.ENDED&&!paused)startSegment();
+    },
+    onAutoplayBlocked(){paused=true;syncMotion()},
+    onError(){background.classList.remove('playing');paused=true;syncMotion()}
+  }});
+};
+motion.addEventListener('click',()=>{
+  if(!apiReady||!player||typeof player.playVideo!=='function')return;
+  paused=!paused;syncMotion();
+  if(paused)player.pauseVideo();else if(background.classList.contains('playing'))player.playVideo();else startSegment()
+});
+const youtubeScript=document.createElement('script');youtubeScript.src='https://www.youtube.com/iframe_api';youtubeScript.async=true;document.head.append(youtubeScript);
+</script>
+</body>
+</html>
