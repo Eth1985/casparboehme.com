@@ -14,18 +14,19 @@
 body{margin:0;min-height:100vh;min-height:100svh}
 button,input,select{font:inherit}
 button{color:inherit;cursor:pointer}
-.background{position:fixed;inset:0;overflow:hidden;background:#272729 url('https://i.ytimg.com/vi/k9YZW7XGON0/maxresdefault.jpg') center/cover no-repeat;z-index:-2}
-.background iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.778vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);border:0;opacity:0;transition:opacity .4s ease}
+.background{position:fixed;inset:0;overflow:hidden;container-type:size;background:#272729 url('https://i.ytimg.com/vi/u0cS1FaKPWY/hqdefault.jpg') center/cover no-repeat;z-index:-2}
+.background iframe{position:absolute;top:50%;left:50%;width:max(100vw,177.778dvh);height:max(100dvh,56.25vw);width:max(100cqw,177.778cqh);height:max(100cqh,56.25cqw);transform:translate(var(--crop-x,-50%),-50%);border:0;opacity:0;transition:opacity .4s ease}
 .background.playing iframe{opacity:1}
-.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.51) 0%,transparent 42%,rgba(0,0,0,.15) 58%,rgba(0,0,0,.83) 100%);pointer-events:none;z-index:-1}
-main{width:min(100%,760px);min-height:100vh;min-height:100svh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.background:not(.playing){background-size:max(100vw,177.778dvh) auto;background-size:max(100cqw,177.778cqh) auto}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,transparent 29%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
+main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
 header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .date{font-size:12px;letter-spacing:.13em;font-weight:500;white-space:nowrap}
 .motion{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.5);border-radius:100px;padding:8px 13px;font-size:12px;letter-spacing:.02em}
 .motion[hidden]{display:none}
-h1{font-size:clamp(100px,24vw,255px);font-weight:300;letter-spacing:-.085em;line-height:.83;margin:0;text-shadow:0 2px 32px rgba(0,0,0,.25);padding-right:.08em}
-.hero{margin-top:-3vh}
-.arrival{width:min(100%,515px)}
+h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-height:.83;margin:0;text-shadow:0 2px 32px rgba(0,0,0,.25);padding-right:.08em}
+.hero{align-self:center;margin-top:18px;margin-bottom:auto;padding-top:12px}
+.arrival{width:min(100%,515px);margin-top:auto;padding:16px 16px 0;background:rgba(0,0,0,.12);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .arrival-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px}
 .options{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
 .option{border:none;background:transparent;padding:16px 10px 18px;text-align:center;transition:background .18s ease}
@@ -33,21 +34,21 @@ h1{font-size:clamp(100px,24vw,255px);font-weight:300;letter-spacing:-.085em;line
 .option:hover,.option:focus-visible{background:rgba(255,255,255,.14)}
 .option strong{display:block;font-size:clamp(32px,7vw,50px);font-weight:400;letter-spacing:-.07em;line-height:1.04}
 .option small{display:block;font-size:clamp(12px,3vw,16px);font-weight:400;margin-top:8px}
-dialog{width:min(92vw,450px);max-height:90svh;overflow:auto;overscroll-behavior:contain;color:#fff;background:#171717;border:1px solid #5b5b5b;padding:32px;border-radius:4px;box-shadow:0 20px 70px #0008}
-dialog::backdrop{background:#0009;backdrop-filter:blur(8px)}
+dialog{width:min(92vw,450px);max-height:90svh;overflow:auto;overscroll-behavior:contain;color:#fff;background:rgba(15,15,15,.9);border:1px solid rgba(255,255,255,.25);padding:32px;border-radius:0;box-shadow:0 20px 70px #0008}
+dialog::backdrop{background:#0006;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .close{position:absolute;right:13px;top:10px;font-size:28px;background:none;border:0;padding:4px 10px}
-h2{font-size:48px;line-height:1;margin:7px 0 10px;letter-spacing:-.055em;font-weight:400}
+h2{font-size:clamp(52px,11vw,80px);line-height:.95;margin:7px 0 18px;letter-spacing:-.055em;font-weight:800}
 .detail{margin:0 0 27px;color:#ddd;font-size:15px}
 label{display:block;font-size:12px;letter-spacing:.04em;margin:19px 0 8px}
-input,select{background:#232323;border:1px solid #777;color:#fff;border-radius:0;padding:12px;width:100%;font-size:16px}
+input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:#fff;border-radius:0;padding:12px 0;width:100%;font-size:16px}
 .submit,.calendar{display:block;width:100%;border:1px solid #fff;background:#fff;color:#111;padding:14px 12px;font-weight:500;text-align:center;text-decoration:none;margin-top:25px}
 .submit:disabled{opacity:.6;cursor:wait}
 .calendar{background:transparent;color:#fff;margin-top:12px}
 .feedback{color:#ffb4b4;font-size:14px;min-height:1.3em;margin:10px 0 0}
 #confirmation p{line-height:1.5}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:-5vh}.background iframe{width:max(100vw,177.778svh);height:max(100svh,56.25vw)}.arrival-label{margin-bottom:13px}}
-@media(max-height:500px) and (orientation:landscape){main{gap:20px;padding:14px 24px}h1{font-size:100px}.option{padding:10px}.option strong{font-size:30px}}
+@media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:5px}.background{--crop-x:-50%}.arrival{padding:10px 0 0}.arrival-label{margin-bottom:13px}}
+@media(max-height:500px) and (orientation:landscape){main{gap:12px;padding:14px 24px}h1{font-size:54px}.option{padding:10px}.option strong{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
@@ -84,6 +85,7 @@ input,select{background:#232323;border:1px solid #777;color:#fff;border-radius:0
 </dialog>
 <script>
 'use strict';
+const PREVIEW_ONLY=/^\/test(?:\/|$)/.test(location.pathname || '');
 const EVENTS={
   'nye-2027-pre':{title:'Pre',time:'20:00',calendar:'20261231T190000Z'},
   'nye-2027-party':{title:'Party',time:'23:00 till late',calendar:'20261231T220000Z'}
@@ -106,9 +108,13 @@ form.addEventListener('submit',async e=>{
   if(!name||!Number.isInteger(plusOnes)||plusOnes<0||plusOnes>20){feedback.textContent='Please enter your name and a valid number of guests.';return}
   pending=true;submit.disabled=true;submit.textContent='Confirming…';feedback.textContent='';
   try{
-    const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes})});
-    const result=await response.json();
-    if(!response.ok||!result.success)throw Error('RSVP failed');
+    if(PREVIEW_ONLY){
+      confirmation.querySelector('p').textContent='Preview only — no RSVP has been saved.';
+    }else{
+      const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes})});
+      const result=await response.json();
+      if(!response.ok||!result.success)throw Error('RSVP failed');
+    }
     form.hidden=true;confirmation.hidden=false;
   }catch(error){feedback.textContent='RSVP could not be confirmed. Please try again.'}
   finally{pending=false;submit.disabled=false;submit.textContent='Confirm RSVP'}
@@ -129,7 +135,7 @@ window.onYouTubeIframeAPIReady=function(){
   player=new YT.Player('player',{videoId:VIDEO_ID,playerVars:vars,events:{
     onReady(){player.getIframe().tabIndex=-1;syncMotion();if(!paused)startSegment();setInterval(()=>{
       if(paused||!player||typeof player.getCurrentTime!=='function')return;
-      if(player.getPlayerState()===YT.PlayerState.PLAYING&&player.getCurrentTime()>=END-.08){player.seekTo(START,true);player.playVideo()}
+      if(player.getPlayerState()===YT.PlayerState.PLAYING&&player.getCurrentTime()>=END){player.seekTo(START,true);player.playVideo()}
     },100)},
     onStateChange(e){
       if(e.data===YT.PlayerState.PLAYING){background.classList.add('playing');if(paused)player.pauseVideo()}
