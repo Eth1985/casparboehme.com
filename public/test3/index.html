@@ -12,10 +12,13 @@
 body{margin:0;min-height:100vh;min-height:100svh}
 button,input,select{font:inherit}
 button{color:inherit;cursor:pointer}
-.background{position:fixed;inset:0;background:#080809;z-index:-2}
-.sparkler{position:fixed;inset:0;display:block;width:100%;height:100%;height:100dvh;pointer-events:none;z-index:0}
+.background{position:fixed;inset:0;overflow:hidden;background:#272729 url('/test/bjork-poster.jpg') center/cover no-repeat;z-index:-2;pointer-events:none}
+.background video,.background img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0}
+.background.playing video{opacity:1}
+.background.fallback img{opacity:1}
+@media(prefers-reduced-motion:reduce){.background video,.background img{display:none!important}}
+.sparkler{position:fixed;inset:0;display:block;width:100%;height:100%;height:100dvh;pointer-events:none;z-index:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.12),transparent 42%)}
 main{position:relative;z-index:1}
-.noscript-year{position:fixed;inset:35% 0 auto;text-align:center;font-size:clamp(68px,18vw,200px);font-weight:200;color:#dfc7a2;letter-spacing:-.08em}
 .shade{position:fixed;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
 main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
 header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -51,10 +54,9 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 </style>
 </head>
 <body>
-<div class="background" aria-hidden="true"></div>
-<canvas class="sparkler" id="sparkler" role="img" aria-label="2027 drawn with sparkling Wunderkerzen"></canvas>
-<noscript><div class="noscript-year">2027</div></noscript>
+<div class="background" id="background" aria-hidden="true"><video id="player" src="/test/bjork-loop.mp4" poster="/test/bjork-poster.jpg" muted autoplay loop playsinline webkit-playsinline preload="auto" disablepictureinpicture tabindex="-1"></video><img id="animatedFallback" alt="" decoding="async"></div>
 <div class="shade"></div>
+<canvas class="sparkler" id="sparkler" role="img" aria-label="2027 drawn with sparkling Wunderkerzen"></canvas>
 <main>
 <section class="arrival" aria-label="RSVP arrival time">
 <p class="arrival-label">RSVP</p>
@@ -122,6 +124,39 @@ document.getElementById('calendar').addEventListener('click',()=>{
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caspar//New Years Eve//EN','BEGIN:VEVENT','UID:'+eventId+'@casparboehme.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+event.calendar,'SUMMARY:New Year\'s Eve - '+event.title,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
   const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download='nye-2027-'+event.title.toLowerCase()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
+const background=document.getElementById('background');
+const video=document.getElementById('player');
+const fallback=document.getElementById('animatedFallback');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fallbackTimer;
+function useFallback(){
+  if(reducedMotion)return;
+  if(!fallback.src)fallback.src='/test/bjork-loop.webp';
+  background.classList.remove('playing');
+  background.classList.add('fallback');
+}
+function begin(){
+  if(reducedMotion)return;
+  video.defaultMuted=true;video.muted=true;
+  clearTimeout(fallbackTimer);
+  fallbackTimer=setTimeout(()=>{if(video.paused||video.currentTime<.05)useFallback()},1600);
+  const promise=video.play();
+  if(promise)promise.catch(useFallback);
+}
+if(reducedMotion){video.autoplay=false;video.pause();video.removeAttribute('src');video.load()}
+else{
+  video.addEventListener('timeupdate',()=>{
+    if(!video.paused&&video.currentTime>.04){
+      clearTimeout(fallbackTimer);
+      background.classList.remove('fallback');
+      background.classList.add('playing');
+    }
+  });
+  video.addEventListener('error',useFallback);
+  video.addEventListener('pause',()=>{if(!document.hidden)useFallback()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)begin()});
+  begin();
+}
 (() => {
   const canvas=document.getElementById('sparkler');
   const ctx=canvas.getContext('2d',{alpha:true});
@@ -192,7 +227,7 @@ document.getElementById('calendar').addEventListener('click',()=>{
     W=canvas.clientWidth;H=canvas.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
     scale=Math.min(W*.94/860, 850/860, H*.48/270);
-    ox=(W-860*scale)/2;oy=H*.415-135*scale;
+    ox=(W-860*scale)/2;oy=H*.5-135*scale;
     draw(reduced?burn+1:elapsed%cycle);
   }
   function line(a,b,width,color){
@@ -212,6 +247,7 @@ document.getElementById('calendar').addEventListener('click',()=>{
     for(let i=1;i<p.length;i++){
       const a=p[i-1],b=p[i],age=phase-b.time,g=b.grain;
       ctx.globalCompositeOperation='source-over';
+      line(a,b,(age<0?b.thickness:2.4)+1.5,'rgba(24,18,14,.62)');
       if(age<0){
         line(a,b,b.thickness,'rgba('+Math.round(105+g*35)+','+Math.round(101+g*31)+','+Math.round(94+g*28)+',.82)');
         line({x:a.x-.9,y:a.y-.7},{x:b.x-.9,y:b.y-.7},.7,'rgba(215,204,182,'+(.10+g*.32)+')');
