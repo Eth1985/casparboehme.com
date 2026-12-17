@@ -42,6 +42,15 @@ h2{font-size:clamp(52px,11vw,80px);line-height:.95;margin:7px 0 18px;letter-spac
 .detail{margin:0 0 27px;color:#ddd;font-size:15px}
 label{display:block;font-size:12px;letter-spacing:.04em;margin:19px 0 8px}
 input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:#fff;border-radius:0;padding:12px 0;width:100%;font-size:16px}
+.dish-field{margin:23px 0 0;padding:0;border:0;min-width:0}
+.dish-field[hidden]{display:none}
+.dish-field legend{font-size:12px;letter-spacing:.04em;margin:0 0 10px;padding:0}
+.dish-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.dish-options label{position:relative;display:block;margin:0;cursor:pointer;font-size:13px;letter-spacing:0;text-align:center}
+.dish-options input{position:absolute;width:1px;height:1px;opacity:0;padding:0}
+.dish-options span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 5px;border:1px solid #ffffff80;transition:background .15s ease,color .15s ease}
+.dish-options input:checked+span{background:#fff;color:#111;border-color:#fff}
+.dish-options input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}
 .submit,.calendar{display:block;width:100%;border:1px solid #fff;background:#fff;color:#111;padding:14px 12px;font-weight:500;text-align:center;text-decoration:none;margin-top:25px}
 .submit:disabled{opacity:.6;cursor:wait}
 .calendar{background:transparent;color:#fff;margin-top:12px}
@@ -75,6 +84,14 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 <input id="guestName" name="name" autocomplete="name" required maxlength="120">
 <label for="plusOnes">Additional guests</label>
 <input id="plusOnes" name="plusOnes" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+<fieldset class="dish-field" id="dishField" hidden disabled>
+<legend>What are you bringing?</legend>
+<div class="dish-options">
+<label><input type="radio" name="dishCategory" value="starter" required><span>Starter</span></label>
+<label><input type="radio" name="dishCategory" value="main" required><span>Main</span></label>
+<label><input type="radio" name="dishCategory" value="dessert" required><span>Dessert</span></label>
+</div>
+</fieldset>
 <button type="submit" class="submit" id="submit">Confirm RSVP</button>
 <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </form>
@@ -91,13 +108,15 @@ const EVENTS={
   'nye-2027-party':{title:'Party',time:'23:00 till late',calendar:'20261231T220000Z'}
 };
 const dialog=document.getElementById('rsvpDialog'),form=document.getElementById('rsvpForm'),submit=document.getElementById('submit'),feedback=document.getElementById('feedback'),confirmation=document.getElementById('confirmation');
+const dishField=document.getElementById('dishField');
+const DISHES={starter:'Starter',main:'Main',dessert:'Dessert'};
 let eventId=null,pending=false;
 for(const button of document.querySelectorAll('[data-event]'))button.addEventListener('click',()=>{
   if(pending)return;
   eventId=button.dataset.event;
   document.getElementById('eventTitle').textContent=EVENTS[eventId].title;
   document.getElementById('eventTime').textContent='31.12.2026 · '+EVENTS[eventId].time;
-  form.reset();feedback.textContent='';submit.disabled=false;submit.textContent='Confirm RSVP';
+  form.reset();dishField.hidden=eventId!=='nye-2027-pre';dishField.disabled=dishField.hidden;feedback.textContent='';submit.disabled=false;submit.textContent='Confirm RSVP';
   confirmation.hidden=true;form.hidden=false;dialog.showModal();
 });
 document.getElementById('close').addEventListener('click',()=>{if(!pending)dialog.close()});
@@ -106,12 +125,14 @@ form.addEventListener('submit',async e=>{
   e.preventDefault();if(pending||!eventId)return;
   const name=document.getElementById('guestName').value.trim(),plusOnes=Number(document.getElementById('plusOnes').value||0);
   if(!name||!Number.isInteger(plusOnes)||plusOnes<0||plusOnes>20){feedback.textContent='Please enter your name and a valid number of guests.';return}
+  const dishCategory=eventId==='nye-2027-pre'?form.querySelector('input[name="dishCategory"]:checked')?.value:null;
+  if(eventId==='nye-2027-pre'&&!DISHES[dishCategory]){feedback.textContent='Please select a dish category.';return}
   pending=true;submit.disabled=true;submit.textContent='Confirming…';feedback.textContent='';
   try{
     if(PREVIEW_ONLY){
-      confirmation.querySelector('p').textContent='Preview only — no RSVP has been saved.';
+      confirmation.querySelector('p').textContent=dishCategory?'You selected '+DISHES[dishCategory]+'. Preview only — no RSVP has been saved.':'Preview only — no RSVP has been saved.';
     }else{
-      const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes})});
+      const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes,...(dishCategory?{dishCategory}:{})})});
       const result=await response.json();
       if(!response.ok||!result.success)throw Error('RSVP failed');
     }
