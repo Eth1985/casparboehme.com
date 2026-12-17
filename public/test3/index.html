@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<meta name="robots" content="noindex">
+<title>New Year's Eve · 2027</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#fff;background:#151515;font-synthesis:none}
+body{margin:0;min-height:100vh;min-height:100svh}
+button,input,select{font:inherit}
+button{color:inherit;cursor:pointer}
+.background{position:fixed;inset:0;background:#080809;z-index:-2}
+.sparkler{position:fixed;inset:0;display:block;width:100%;height:100%;height:100dvh;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.noscript-year{position:fixed;inset:35% 0 auto;text-align:center;font-size:clamp(68px,18vw,200px);font-weight:200;color:#dfc7a2;letter-spacing:-.08em}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 63%,rgba(0,0,0,.70) 100%);pointer-events:none;z-index:-1}
+main{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:max(30px,env(safe-area-inset-top)) 28px max(35px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.date{font-size:12px;letter-spacing:.13em;font-weight:500;white-space:nowrap}
+.motion{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.5);border-radius:100px;padding:8px 13px;font-size:12px;letter-spacing:.02em}
+.motion[hidden]{display:none}
+h1{font-size:clamp(70px,17vw,160px);font-weight:300;letter-spacing:-.085em;line-height:.83;margin:0;text-shadow:0 2px 32px rgba(0,0,0,.25);padding-right:.08em}
+.hero{align-self:center;margin-top:18px;margin-bottom:auto;padding-top:12px}
+.arrival{width:min(100%,515px);margin-top:auto;padding:16px 16px 0;background:rgba(0,0,0,.12);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.arrival-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 16px}
+.options{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
+.option{border:none;background:transparent;padding:16px 10px 18px;text-align:center;transition:background .18s ease}
+.option+ .option{border-left:1px solid rgba(255,255,255,.55)}
+.option:hover,.option:focus-visible{background:rgba(255,255,255,.14)}
+.option strong{display:block;font-size:clamp(32px,7vw,50px);font-weight:400;letter-spacing:-.07em;line-height:1.04}
+.option small{display:block;font-size:clamp(12px,3vw,16px);font-weight:400;margin-top:8px}
+dialog{width:min(92vw,450px);max-height:90svh;overflow:auto;overscroll-behavior:contain;color:#fff;background:rgba(15,15,15,.9);border:1px solid rgba(255,255,255,.25);padding:32px;border-radius:0;box-shadow:0 20px 70px #0008}
+dialog::backdrop{background:#0006;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.close{position:absolute;right:13px;top:10px;font-size:28px;background:none;border:0;padding:4px 10px}
+h2{font-size:clamp(52px,11vw,80px);line-height:.95;margin:7px 0 18px;letter-spacing:-.055em;font-weight:800}
+.detail{margin:0 0 27px;color:#ddd;font-size:15px}
+label{display:block;font-size:12px;letter-spacing:.04em;margin:19px 0 8px}
+input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:#fff;border-radius:0;padding:12px 0;width:100%;font-size:16px}
+.submit,.calendar{display:block;width:100%;border:1px solid #fff;background:#fff;color:#111;padding:14px 12px;font-weight:500;text-align:center;text-decoration:none;margin-top:25px}
+.submit:disabled{opacity:.6;cursor:wait}
+.calendar{background:transparent;color:#fff;margin-top:12px}
+.feedback{color:#ffb4b4;font-size:14px;min-height:1.3em;margin:10px 0 0}
+#confirmation p{line-height:1.5}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:520px){main{padding-left:22px;padding-right:22px}.hero{margin-top:5px}.background{--crop-x:-50%}.arrival{padding:10px 0 0}.arrival-label{margin-bottom:13px}}
+@media(max-height:500px) and (orientation:landscape){main{gap:12px;padding:14px 24px}h1{font-size:54px}.option{padding:10px}.option strong{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="background" aria-hidden="true"></div>
+<canvas class="sparkler" id="sparkler" role="img" aria-label="2027 drawn with sparkling Wunderkerzen"></canvas>
+<noscript><div class="noscript-year">2027</div></noscript>
+<div class="shade"></div>
+<main>
+<section class="arrival" aria-label="RSVP arrival time">
+<p class="arrival-label">RSVP</p>
+<div class="options">
+<button class="option" type="button" data-event="nye-2027-pre"><strong>Pre</strong><small>20:00</small></button>
+<button class="option" type="button" data-event="nye-2027-party"><strong>Party</strong><small>23:00 till late</small></button>
+</div>
+</section>
+</main>
+<dialog id="rsvpDialog" aria-labelledby="eventTitle">
+<button class="close" type="button" id="close" aria-label="Close RSVP">×</button>
+<h2 id="eventTitle"></h2>
+<p class="detail" id="eventTime"></p>
+<form id="rsvpForm">
+<label for="guestName">Your name</label>
+<input id="guestName" name="name" autocomplete="name" required maxlength="120">
+<label for="plusOnes">Additional guests</label>
+<input id="plusOnes" name="plusOnes" type="number" min="0" max="20" step="1" value="0" inputmode="numeric">
+<button type="submit" class="submit" id="submit">Confirm RSVP</button>
+<p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+</form>
+<div id="confirmation" hidden>
+<p>You're on the list. See you on New Year's Eve!</p>
+<button type="button" class="calendar" id="calendar">Add to calendar</button>
+</div>
+</dialog>
+<script>
+'use strict';
+const PREVIEW_ONLY=true;
+const EVENTS={
+  'nye-2027-pre':{title:'Pre',time:'20:00',calendar:'20261231T190000Z'},
+  'nye-2027-party':{title:'Party',time:'23:00 till late',calendar:'20261231T220000Z'}
+};
+const dialog=document.getElementById('rsvpDialog'),form=document.getElementById('rsvpForm'),submit=document.getElementById('submit'),feedback=document.getElementById('feedback'),confirmation=document.getElementById('confirmation');
+let eventId=null,pending=false;
+for(const button of document.querySelectorAll('[data-event]'))button.addEventListener('click',()=>{
+  if(pending)return;
+  eventId=button.dataset.event;
+  document.getElementById('eventTitle').textContent=EVENTS[eventId].title;
+  document.getElementById('eventTime').textContent='31.12.2026 · '+EVENTS[eventId].time;
+  form.reset();feedback.textContent='';submit.disabled=false;submit.textContent='Confirm RSVP';
+  confirmation.hidden=true;form.hidden=false;dialog.showModal();
+});
+document.getElementById('close').addEventListener('click',()=>{if(!pending)dialog.close()});
+dialog.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();if(pending||!eventId)return;
+  const name=document.getElementById('guestName').value.trim(),plusOnes=Number(document.getElementById('plusOnes').value||0);
+  if(!name||!Number.isInteger(plusOnes)||plusOnes<0||plusOnes>20){feedback.textContent='Please enter your name and a valid number of guests.';return}
+  pending=true;submit.disabled=true;submit.textContent='Confirming…';feedback.textContent='';
+  try{
+    if(PREVIEW_ONLY){
+      confirmation.querySelector('p').textContent='Preview only — no RSVP has been saved.';
+    }else{
+      const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes})});
+      const result=await response.json();
+      if(!response.ok||!result.success)throw Error('RSVP failed');
+    }
+    form.hidden=true;confirmation.hidden=false;
+  }catch(error){feedback.textContent='RSVP could not be confirmed. Please try again.'}
+  finally{pending=false;submit.disabled=false;submit.textContent='Confirm RSVP'}
+});
+document.getElementById('calendar').addEventListener('click',()=>{
+  const event=EVENTS[eventId];if(!event)return;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caspar//New Years Eve//EN','BEGIN:VEVENT','UID:'+eventId+'@casparboehme.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+event.calendar,'SUMMARY:New Year\'s Eve - '+event.title,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=url;a.download='nye-2027-'+event.title.toLowerCase()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+(() => {
+  const canvas=document.getElementById('sparkler');
+  const ctx=canvas.getContext('2d',{alpha:true});
+  if(!ctx)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Single-stroke vector lettering. Each figure is its own continuous wire.
+  const paths=[
+    [['M',55,87],['C',55,45,88,24,128,24],['C',173,24,202,51,202,88],['C',202,117,185,138,159,161],['L',57,246],['L',204,246]],
+    [['M',325,24],['C',273,24,244,67,244,135],['C',244,205,273,246,325,246],['C',377,246,407,205,407,135],['C',407,67,377,24,325,24]],
+    [['M',450,87],['C',450,45,483,24,523,24],['C',568,24,597,51,597,88],['C',597,117,580,138,554,161],['L',452,246],['L',599,246]],
+    [['M',646,24],['L',804,24],['L',690,246]]
+  ];
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  function sample(commands){
+    let out=[],x=0,y=0,d=0;
+    const add=(a,b)=>{if(out.length)d+=Math.hypot(a-x,b-y);x=a;y=b;out.push({x,y,d})};
+    for(const c of commands){
+      if(c[0]==='M'){add(c[1],c[2]);continue}
+      const sx=x,sy=y;
+      if(c[0]==='L'){
+        const n=Math.max(2,Math.ceil(Math.hypot(c[1]-sx,c[2]-sy)/2));
+        for(let i=1;i<=n;i++){const t=i/n;add(sx+(c[1]-sx)*t,sy+(c[2]-sy)*t)}
+      }else{
+        const n=Math.max(12,Math.ceil((Math.hypot(c[1]-sx,c[2]-sy)+Math.hypot(c[3]-c[1],c[4]-c[2])+Math.hypot(c[5]-c[3],c[6]-c[4]))/2));
+        for(let i=1;i<=n;i++){const t=i/n,u=1-t;add(u*u*u*sx+3*u*u*t*c[1]+3*u*t*t*c[3]+t*t*t*c[5],u*u*u*sy+3*u*u*t*c[2]+3*u*t*t*c[4]+t*t*t*c[6])}
+      }
+    }
+    return {points:out,length:d};
+  }
+  const wires=paths.map(sample),total=wires.reduce((s,w)=>s+w.length,0);
+  const burn=6.9,gap=.10,cycle=9.5,speed=total/(burn-gap*3);
+  let timeline=0;
+  wires.forEach(w=>{w.start=timeline;w.finish=timeline+w.length/speed;timeline=w.finish+gap});
+  function position(w,d){
+    const p=w.points;d=clamp(d,0,w.length);let lo=0,hi=p.length-1;
+    while(lo+1<hi){const m=(lo+hi)>>1;if(p[m].d<d)lo=m;else hi=m}
+    const a=p[lo],b=p[hi],t=(d-a.d)/Math.max(.0001,b.d-a.d);
+    return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+  }
+  let W=0,H=0,dpr=1,scale=1,ox=0,oy=0,elapsed=0,last=0,emission=0,particles=[];
+  function resize(){
+    W=canvas.clientWidth;H=canvas.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    scale=Math.min(W*.94/860, 850/860, H*.48/270);
+    ox=(W-860*scale)/2;oy=H*.415-135*scale;
+    draw(reduced?burn+1:elapsed%cycle);
+  }
+  function line(a,b,width,color){
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+  }
+  function glow(x,y,r,alpha,inner='255,226,164'){
+    if(alpha<=0)return;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba('+inner+','+alpha+')');
+    g.addColorStop(.24,'rgba(255,175,72,'+(alpha*.28)+')');
+    g.addColorStop(1,'rgba(255,135,30,0)');
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  }
+  function wire(w,phase){
+    const p=w.points;
+    ctx.globalCompositeOperation='source-over';
+    ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);
+    ctx.strokeStyle='rgba(155,146,131,.32)';ctx.lineWidth=3.0;ctx.stroke();
+    ctx.strokeStyle='rgba(37,34,32,.72)';ctx.lineWidth=1.5;ctx.stroke();
+    for(let i=1;i<p.length;i++){
+      const a=p[i-1],b=p[i],age=phase-(w.start+b.d/speed);
+      if(age<0)continue;
+      if(age<1.8){
+        const k=Math.exp(-age*2.7);
+        ctx.globalCompositeOperation='lighter';
+        line(a,b,13,'rgba(255,129,24,'+(.055*k)+')');
+        line(a,b,5.2,'rgba(255,153,41,'+(.24*k)+')');
+        line(a,b,2.4,'rgba(255,231,173,'+(.96*k)+')');
+      }else{
+        ctx.globalCompositeOperation='source-over';
+        line(a,b,2.4,'rgba(116,88,60,.72)');
+      }
+    }
+  }
+  function ignite(pt,dt){
+    emission+=dt*295;
+    const count=Math.floor(emission);emission-=count;
+    for(let i=0;i<count;i++){
+      if(particles.length>=900)break;
+      const angle=rand(0,Math.PI*2),large=Math.random()<.24;
+      const v=large?rand(240,480):rand(85,310);
+      const life=large?rand(.45,1.05):rand(.16,.67);
+      particles.push({x:pt.x+rand(-2.2,2.2),y:pt.y+rand(-2.2,2.2),vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,life,max:life,size:large?rand(1.0,2.1):rand(.52,1.4),flicker:rand(0,25),branch:large&&Math.random()<.55});
+    }
+  }
+  function update(dt,phase){
+    const active=wires.find(w=>phase>=w.start&&phase<=w.finish);
+    if(active)ignite(position(active,(phase-active.start)*speed),dt);
+    const next=[];
+    for(const p of particles){
+      p.life-=dt;if(p.life<=0)continue;
+      const drag=Math.exp(-dt*1.35);p.vx*=drag;p.vy=p.vy*drag+dt*160;
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.branch&&p.life<p.max*.53){
+        p.branch=false;
+        for(let j=0;j<3;j++){const a=rand(0,Math.PI*2),v=rand(48,126),life=rand(.14,.36);next.push({x:p.x,y:p.y,vx:p.vx*.48+Math.cos(a)*v,vy:p.vy*.48+Math.sin(a)*v,life,max:life,size:rand(.35,.8),flicker:rand(0,25),branch:false})}
+      }
+      next.push(p);
+    }
+    particles=next.slice(0,900);
+  }
+  function draw(phase){
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);ctx.lineCap='round';ctx.lineJoin='round';
+    wires.forEach(w=>wire(w,phase));
+    ctx.globalCompositeOperation='lighter';
+    for(const p of particles){
+      const f=clamp(p.life/p.max,0,1),t=(.60+.40*Math.sin(p.flicker+p.life*53)**2)*Math.pow(f,.7);
+      const tail=Math.min(.065,.024+p.size*.016);
+      const a={x:p.x-p.vx*tail,y:p.y-p.vy*tail},b={x:p.x,y:p.y};
+      line(a,b,p.size*4.2,'rgba(255,131,36,'+(.24*t)+')');
+      line(a,b,p.size,'rgba(255,211,137,'+(.98*t)+')');
+      ctx.fillStyle='rgba(255,249,231,'+t+')';ctx.beginPath();ctx.arc(p.x,p.y,p.size*.82,0,Math.PI*2);ctx.fill();
+    }
+    const active=wires.find(w=>phase>=w.start&&phase<=w.finish);
+    if(active&&!reduced){
+      const p=position(active,(phase-active.start)*speed);
+      glow(p.x,p.y,65,.42);glow(p.x,p.y,29,.95);glow(p.x,p.y,10,1,'255,255,244');
+      ctx.fillStyle='#fffcf0';ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fill();
+      const f=elapsed*39;
+      for(let j=0;j<9;j++){
+        const a=j*Math.PI/4.5+f*.08,L=8+13*Math.sin(f+j*2)**2;
+        line(p,{x:p.x+Math.cos(a)*L,y:p.y+Math.sin(a)*L},1.0,'rgba(255,247,218,.84)');
+      }
+    }
+    ctx.restore();ctx.globalCompositeOperation='source-over';
+  }
+  function frame(now){
+    const dt=last?Math.min((now-last)/1000,.05):0;last=now;elapsed+=dt;
+    const phase=elapsed%cycle;update(dt,phase);draw(phase);requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize',resize,{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',resize,{passive:true});
+  resize();if(!reduced)requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
