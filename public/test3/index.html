@@ -102,7 +102,6 @@ input,select{background:transparent;border:0;border-bottom:1px solid #fff;color:
 </dialog>
 <script>
 'use strict';
-const PREVIEW_ONLY=true;
 const EVENTS={
   'nye-2027-pre':{title:'Pre',time:'20:00',calendar:'20261231T190000Z'},
   'nye-2027-party':{title:'Party',time:'23:00 till late',calendar:'20261231T220000Z'}
@@ -129,13 +128,11 @@ form.addEventListener('submit',async e=>{
   if(eventId==='nye-2027-pre'&&!DISHES[dishCategory]){feedback.textContent='Please select a dish category.';return}
   pending=true;submit.disabled=true;submit.textContent='Confirming…';feedback.textContent='';
   try{
-    if(PREVIEW_ONLY){
-      confirmation.querySelector('p').textContent=dishCategory?'You selected '+DISHES[dishCategory]+'. Preview only — no RSVP has been saved.':'Preview only — no RSVP has been saved.';
-    }else{
-      const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes,...(dishCategory?{dishCategory}:{})})});
-      const result=await response.json();
-      if(!response.ok||!result.success)throw Error('RSVP failed');
-    }
+    const response=await fetch('/api/rsvps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,name,plusOnes,...(dishCategory?{dishCategory}:{})})});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw Error('RSVP failed');
+    const dishText={starter:'a starter',main:'a main dish',dessert:'a dessert'};
+    confirmation.querySelector('p').textContent=dishCategory?"You’re on the list. Thank you for bringing "+dishText[dishCategory]+".":"You’re on the list. See you on New Year’s Eve!";
     form.hidden=true;confirmation.hidden=false;
   }catch(error){feedback.textContent='RSVP could not be confirmed. Please try again.'}
   finally{pending=false;submit.disabled=false;submit.textContent='Confirm RSVP'}

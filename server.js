@@ -169,6 +169,52 @@ async function getAllRSVPs() {
     }
 }
 
+// NYE 2027 guest list. A separate tab preserves the legacy RSVP and summary columns.
+const NYE_TAB = 'NYE 2027';
+const NYE_EVENTS = new Set(['nye-2027-pre', 'nye-2027-party']);
+const NYE_DISHES = new Set(['starter', 'main', 'dessert']);
+let nyeTabPromise;
+let nyeTabReady = false;
+
+async function ensureNyeTab() {
+    if (!nyeTabPromise) {
+        nyeTabPromise = (async () => {
+            const meta = await sheets.spreadsheets.get({
+                spreadsheetId: SHEET_ID, fields: 'sheets.properties.title'
+            });
+            if (!(meta.data.sheets || []).some(s => s.properties?.title === NYE_TAB)) {
+                await sheets.spreadsheets.batchUpdate({
+                    spreadsheetId: SHEET_ID,
+                    resource: { requests: [{ addSheet: { properties: { title: NYE_TAB } } }] }
+                });
+            }
+            const existing = await sheets.spreadsheets.values.get({
+                spreadsheetId: SHEET_ID, range: "'NYE 2027'!A1:E1"
+            });
+            if (!existing.data.values?.length) {
+                await sheets.spreadsheets.values.update({
+                    spreadsheetId: SHEET_ID, range: "'NYE 2027'!A1:E1",
+                    valueInputOption: 'RAW',
+                    resource: { values: [['Timestamp', 'Event', 'Name', 'Plus Ones', 'Dish']] }
+                });
+            }
+            nyeTabReady = true;
+        })().catch(error => { nyeTabPromise = undefined; nyeTabReady = false; throw error; });
+    }
+    return nyeTabPromise;
+}
+
+async function addNyeRSVP(eventId, name, plusOnes, dishCategory) {
+    await ensureNyeTab();
+    await sheets.spreadsheets.values.append({
+        spreadsheetId: SHEET_ID,
+        range: "'NYE 2027'!A:E",
+        valueInputOption: 'RAW',
+        insertDataOption: 'INSERT_ROWS',
+        resource: { values: [[new Date().toISOString(), eventId, name, plusOnes, dishCategory || '']] }
+    });
+}
+
 // API Routes
 
 // Get all RSVPs for an event
@@ -185,7 +231,20 @@ app.get('/api/rsvps/:eventId', async (req, res) => {
 // Add RSVP
 app.post('/api/rsvps', async (req, res) => {
     try {
-        const { eventId, name, plusOnes } = req.body;
+        const { eventId, name, plusOnes, dishCategory } = req.body || {};
+
+        if (NYE_EVENTS.has(eventId)) {
+            const cleanName = typeof name === 'string' ? name.trim() : '';
+            const guests = Number(plusOnes ?? 0);
+            if (!cleanName || cleanName.length > 120 || !Number.isInteger(guests) || guests < 0 || guests > 20) {
+                return res.status(400).json({ error: 'Invalid name or guest count' });
+            }
+            if (eventId === 'nye-2027-pre' && !NYE_DISHES.has(dishCategory)) {
+                return res.status(400).json({ error: 'Select a dish category' });
+            }
+            await addNyeRSVP(eventId, cleanName, guests, eventId === 'nye-2027-pre' ? dishCategory : '');
+            return res.json({ success: true, message: 'RSVP added successfully' });
+        }
 
         console.log('📨 Received RSVP request:', {
             eventId,
@@ -228,7 +287,8 @@ app.get('/health', (req, res) => {
     res.json({
         status: 'ok',
         timestamp: new Date().toISOString(),
-        storage: 'Google Sheets'
+        storage: 'Google Sheets',
+        nyeRsvpReady: nyeTabReady
     });
 });
 
@@ -348,6 +408,8 @@ app.get('*', (req, res) => {
     try {
         await initializeGoogleSheets();
 
+        // Initialize the new tab without delaying the existing site's startup.
+        ensureNyeTab().catch(error => console.error('NYE tab initialization:', error.message));
         app.listen(PORT, () => {
             console.log(`🚀 Server running on port ${PORT}`);
             console.log(`📊 Using Google Sheets for storage`);
